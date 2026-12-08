@@ -11,12 +11,17 @@ jobs:
     steps:
       - name: Ping Supabase
         run: |
+          KEY="sb_publishable_C0bCJdeHgp58S9MLS1wFgg_LFAjS6VM"
+          URL="https://thqydxlyhpyscqclmyns.supabase.co"
           for i in 1 2 3; do
-            code=$(curl -s -o /dev/null -w "%{http_code}" \
-              -H "apikey: sb_publishable_C0bCJdeHgp58S9MLS1wFgg_LFAjS6VM" \
-              "https://thqydxlyhpyscqclmyns.supabase.co/rest/v1/parametres?select=exercice&limit=1")
-            echo "Tentative $i : HTTP $code"
-            if [ "$code" -ge 200 ] && [ "$code" -lt 300 ]; then exit 0; fi
+            code=$(curl -s -o /dev/null -w "%{http_code}" -X POST \
+              -H "apikey: $KEY" -H "Content-Type: application/json" -d '{}' \
+              "$URL/rest/v1/rpc/keepalive")
+            echo "Tentative $i (rpc) : HTTP $code"
+            if [ "$code" -ge 200 ] && [ "$code" -lt 300 ]; then
+              curl -s -o /dev/null -w "Auth health : HTTP %{http_code}\n" -H "apikey: $KEY" "$URL/auth/v1/health" || true
+              exit 0
+            fi
             sleep 20
           done
           exit 1
