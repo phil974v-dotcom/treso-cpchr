@@ -8,16 +8,26 @@ on:
 jobs:
   ping:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: treso-esperance
+            url: https://zbldzgxuycbysyopsxoi.supabase.co
+            key: sb_publishable_wCXzMlHCKYYlsiDLrHXDOw_bxSZOOm1
+          - name: CPCHR
+            url: https://thqydxlyhpyscqclmyns.supabase.co
+            key: sb_publishable_C0bCJdeHgp58S9MLS1wFgg_LFAjS6VM
     steps:
-      - name: Ping Supabase
+      - name: Ping ${{ matrix.name }}
         run: |
-          KEY="sb_publishable_C0bCJdeHgp58S9MLS1wFgg_LFAjS6VM"
-          URL="https://thqydxlyhpyscqclmyns.supabase.co"
+          KEY="${{ matrix.key }}"
+          URL="${{ matrix.url }}"
           for i in 1 2 3; do
             code=$(curl -s -o /dev/null -w "%{http_code}" -X POST \
               -H "apikey: $KEY" -H "Content-Type: application/json" -d '{}' \
               "$URL/rest/v1/rpc/keepalive")
-            echo "Tentative $i (rpc) : HTTP $code"
+            echo "${{ matrix.name }} - tentative $i (rpc) : HTTP $code"
             if [ "$code" -ge 200 ] && [ "$code" -lt 300 ]; then
               curl -s -o /dev/null -w "Auth health : HTTP %{http_code}\n" -H "apikey: $KEY" "$URL/auth/v1/health" || true
               exit 0
